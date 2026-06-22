@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  name      String
+  email     String    @unique
+  password  String
+  role      String    @default("admin")
+  createdAt DateTime  @default(now())
+  companies Company[]
+}
+
+model Company {
+  id            String @id @default(uuid())
+  companyName   String
+  address       String
+  phone         String
+  financialYear String
+  state         String
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  customers   Customer[]
+  suppliers   Supplier[]
+  stockGroups StockGroup[]
+}
+
+model Customer {
+  id                 String @id @default(uuid())
+  name               String
+  mobile             String
+  address            String
+  outstandingBalance Float  @default(0)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model Supplier {
+  id              String @id @default(uuid())
+  name            String
+  mobile          String
+  address         String
+  outstandingDues Float  @default(0)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model StockGroup {
+  id        String  @id @default(uuid())
+  name      String
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+}
