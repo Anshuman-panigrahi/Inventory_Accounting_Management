@@ -2,13 +2,17 @@ const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
   try {
+    const authHeader = req.headers.authorization;
 
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
+    if (!authHeader) {
       return res.status(401).json({
-        message: "No token provided"
+        message: "No token provided",
       });
+    }
+
+    let token = authHeader.split(" ")[1];
+    if (token) {
+      token = token.replace(/^["']|["']$/g, "").trim();
     }
 
     const decoded = jwt.verify(
@@ -21,11 +25,11 @@ const authMiddleware = (req, res, next) => {
     next();
 
   } catch (error) {
+    console.log(error);
 
     return res.status(401).json({
-      message: "Invalid Token"
+      message: "Invalid Token",
     });
-
   }
 };
 

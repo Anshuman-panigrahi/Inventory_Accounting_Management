@@ -19,7 +19,32 @@ exports.createStockGroup = async (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({
-      message: "Server Error",
+      message: error.message,
+    });
+  }
+};
+
+exports.getStockGroups = async (req, res) => {
+  try {
+    const { companyId } = req.query;
+
+    const where = {};
+    if (companyId) {
+      where.companyId = companyId;
+    }
+
+    const stockGroups = await prisma.stockGroup.findMany({
+      where,
+      orderBy: {
+        name: "asc",
+      },
+    });
+
+    res.status(200).json(stockGroups);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: error.message,
     });
   }
 };

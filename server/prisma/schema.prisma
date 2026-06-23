@@ -32,6 +32,8 @@ model Company {
   customers   Customer[]
   suppliers   Supplier[]
   stockGroups StockGroup[]
+  stockItems  StockItem[]
+  units       Unit[]
 }
 
 model Customer {
@@ -61,4 +63,33 @@ model StockGroup {
   name      String
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
+
+  stockItems StockItem[]
+}
+
+model StockItem {
+  id            String @id @default(uuid())
+  name          String
+  sku           String @unique
+  purchasePrice Float
+  sellingPrice  Float
+  quantity      Int    @default(0)
+
+  stockGroupId String
+  stockGroup   StockGroup @relation(fields: [stockGroupId], references: [id])
+
+  unitId String
+  unit   Unit   @relation(fields: [unitId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model Unit {
+  id        String  @id @default(uuid())
+  name      String
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  stockItems StockItem[]
 }
