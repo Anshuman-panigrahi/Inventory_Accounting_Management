@@ -53,3 +53,14 @@ exports.getUnits = async (req, res) => {
     });
   }
 };
+
+exports.deleteUnit = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.unit.delete({ where: { id } });
+    res.status(200).json({ message: "Unit deleted successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.message });
+  }
+};

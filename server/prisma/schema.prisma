@@ -8,15 +8,40 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ─── Enums ───────────────────────────────────────────────
+
+enum TransactionType {
+  cash_in
+  cash_out
+}
+
+enum BankTransactionType {
+  deposit
+  withdrawal
+}
+
+enum StockMovementType {
+  stock_in
+  stock_out
+  adjustment
+  transfer
+}
+
+// ─── User ────────────────────────────────────────────────
+
 model User {
-  id        String    @id @default(uuid())
+  id        String   @id @default(uuid())
   name      String
-  email     String    @unique
+  email     String   @unique
   password  String
-  role      String    @default("admin")
-  createdAt DateTime  @default(now())
+  role      String   @default("admin")
+  theme     String   @default("system") // light, dark, system
+  createdAt DateTime @default(now())
+
   companies Company[]
 }
+
+// ─── Company ─────────────────────────────────────────────
 
 model Company {
   id            String @id @default(uuid())
@@ -29,34 +54,79 @@ model Company {
   userId String?
   user   User?   @relation(fields: [userId], references: [id])
 
-  customers   Customer[]
-  suppliers   Supplier[]
-  stockGroups StockGroup[]
-  stockItems  StockItem[]
-  units       Unit[]
+  customers        Customer[]
+  suppliers        Supplier[]
+  stockGroups      StockGroup[]
+  stockItems       StockItem[]
+  units            Unit[]
+  ledgers          Ledger[]
+  sales            Sale[]
+  purchases        Purchase[]
+  invoices         Invoice[]
+  expenses         Expense[]
+  incomes          Income[]
+  cashEntries      CashEntry[]
+  bankAccounts     BankAccount[]
+  notifications    Notification[]
+  settings         Settings[]
+  backups          Backup[]
+  stockMovements   StockMovement[]
+
+  orders           Order[]
+  purchaseOrders   PurchaseOrder[]
+  deliveryChallans DeliveryChallan[]
+  quotations       Quotation[]
+  creditNotes      CreditNote[]
+  debitNotes       DebitNote[]
+  warehouses       Warehouse[]
+  stockTransfers   StockTransfer[]
+  stockAdjustments StockAdjustment[]
 }
 
+// ─── Customer ────────────────────────────────────────────
+
 model Customer {
-  id                 String @id @default(uuid())
+  id                 String  @id @default(uuid())
   name               String
   mobile             String
   address            String
-  outstandingBalance Float  @default(0)
+  outstandingBalance Float   @default(0)
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
+
+  sales    Sale[]
+  invoices Invoice[]
+
+  orders           Order[]
+  deliveryChallans DeliveryChallan[]
+  quotations       Quotation[]
+  creditNotes      CreditNote[]
+
+  createdAt DateTime @default(now())
 }
 
+// ─── Supplier ────────────────────────────────────────────
+
 model Supplier {
-  id              String @id @default(uuid())
+  id              String  @id @default(uuid())
   name            String
   mobile          String
   address         String
-  outstandingDues Float  @default(0)
+  outstandingDues Float   @default(0)
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
+
+  purchases Purchase[]
+
+  purchaseOrders PurchaseOrder[]
+  debitNotes     DebitNote[]
+
+  createdAt DateTime @default(now())
 }
+
+// ─── Stock Group ─────────────────────────────────────────
 
 model StockGroup {
   id        String  @id @default(uuid())
@@ -67,6 +137,8 @@ model StockGroup {
   stockItems StockItem[]
 }
 
+// ─── Stock Item ──────────────────────────────────────────
+
 model StockItem {
   id            String @id @default(uuid())
   name          String
@@ -74,6 +146,8 @@ model StockItem {
   purchasePrice Float
   sellingPrice  Float
   quantity      Int    @default(0)
+  lowStockThreshold Int @default(10)
+  lastMovementDate  DateTime?
 
   stockGroupId String
   stockGroup   StockGroup @relation(fields: [stockGroupId], references: [id])
@@ -83,7 +157,22 @@ model StockItem {
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
+
+  saleItems       SaleItem[]
+  purchaseItems   PurchaseItem[]
+  invoiceItems    InvoiceItem[]
+  stockMovements  StockMovement[]
+
+  orderItems           OrderItem[]
+  purchaseOrderItems   PurchaseOrderItem[]
+  deliveryChallanItems DeliveryChallanItem[]
+  quotationItems       QuotationItem[]
+  warehouseStocks      WarehouseStock[]
+  stockTransfers       StockTransfer[]
+  stockAdjustments     StockAdjustment[]
 }
+
+// ─── Unit ────────────────────────────────────────────────
 
 model Unit {
   id        String  @id @default(uuid())
@@ -92,4 +181,470 @@ model Unit {
   company   Company @relation(fields: [companyId], references: [id])
 
   stockItems StockItem[]
+}
+
+// ─── Ledger ──────────────────────────────────────────────
+
+model Ledger {
+  id      String @id @default(uuid())
+  name    String
+  type    String // income, expense, asset, liability
+  balance Float  @default(0)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Sale ────────────────────────────────────────────────
+
+model Sale {
+  id         String   @id @default(uuid())
+  invoiceNo  String   @unique
+  date       DateTime @default(now())
+  subtotal   Float    @default(0)
+  cgst       Float    @default(0)
+  sgst       Float    @default(0)
+  igst       Float    @default(0)
+  totalGst   Float    @default(0)
+  grandTotal Float    @default(0)
+  status     String   @default("unpaid") // paid, unpaid, partial
+  notes      String?
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  items SaleItem[]
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Sale Item ───────────────────────────────────────────
+
+model SaleItem {
+  id       String @id @default(uuid())
+  quantity Int
+  rate     Float
+  amount   Float
+  gstRate  Float  @default(0)
+
+  saleId String
+  sale   Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+}
+
+// ─── Purchase ────────────────────────────────────────────
+
+model Purchase {
+  id         String   @id @default(uuid())
+  billNo     String   @unique
+  date       DateTime @default(now())
+  subtotal   Float    @default(0)
+  cgst       Float    @default(0)
+  sgst       Float    @default(0)
+  igst       Float    @default(0)
+  totalGst   Float    @default(0)
+  grandTotal Float    @default(0)
+  status     String   @default("unpaid") // paid, unpaid, partial
+  notes      String?
+
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  items PurchaseItem[]
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Purchase Item ───────────────────────────────────────
+
+model PurchaseItem {
+  id       String @id @default(uuid())
+  quantity Int
+  rate     Float
+  amount   Float
+  gstRate  Float  @default(0)
+
+  purchaseId String
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+}
+
+// ─── Invoice ─────────────────────────────────────────────
+
+model Invoice {
+  id          String   @id @default(uuid())
+  invoiceNo   String   @unique
+  invoiceDate DateTime @default(now())
+  totalAmount Float    @default(0)
+  cgst        Float    @default(0)
+  sgst        Float    @default(0)
+  igst        Float    @default(0)
+  totalGst    Float    @default(0)
+  status      String   @default("unpaid") // paid, unpaid, partial, cancelled
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  items InvoiceItem[]
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Invoice Item ────────────────────────────────────────
+
+model InvoiceItem {
+  id       String @id @default(uuid())
+  quantity Int
+  rate     Float
+  amount   Float
+  gstRate  Float  @default(0)
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+}
+
+// ─── Stock Movement ──────────────────────────────────────
+
+model StockMovement {
+  id        String            @id @default(uuid())
+  type      StockMovementType // stock_in, stock_out, adjustment, transfer
+  quantity  Int
+  date      DateTime          @default(now())
+  reference String?           // invoice/bill reference
+  notes     String?
+
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Expense ─────────────────────────────────────────────
+
+model Expense {
+  id          String   @id @default(uuid())
+  category    String   // Rent, Electricity, Internet, Salary, Transport, etc.
+  amount      Float
+  date        DateTime @default(now())
+  description String?
+  paymentMode String   @default("cash") // cash, bank, upi
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Income ──────────────────────────────────────────────
+
+model Income {
+  id          String   @id @default(uuid())
+  category    String   // Commission, Service Charges, Other Income, etc.
+  amount      Float
+  date        DateTime @default(now())
+  description String?
+  paymentMode String   @default("cash") // cash, bank, upi
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Cash Book Entry ─────────────────────────────────────
+
+model CashEntry {
+  id          String          @id @default(uuid())
+  type        TransactionType // cash_in, cash_out
+  amount      Float
+  date        DateTime        @default(now())
+  description String?
+  reference   String?         // invoice/bill/expense reference
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Bank Account ────────────────────────────────────────
+
+model BankAccount {
+  id            String  @id @default(uuid())
+  bankName      String
+  accountNumber String
+  ifscCode      String?
+  branch        String?
+  balance       Float   @default(0)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  transactions BankTransaction[]
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Bank Transaction ────────────────────────────────────
+
+model BankTransaction {
+  id          String              @id @default(uuid())
+  type        BankTransactionType // deposit, withdrawal
+  amount      Float
+  date        DateTime            @default(now())
+  description String?
+  reference   String?
+
+  bankAccountId String
+  bankAccount   BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Notification ────────────────────────────────────────
+
+model Notification {
+  id      String  @id @default(uuid())
+  type    String  // low_stock, pending_payment, overdue_invoice, new_customer
+  title   String
+  message String
+  isRead  Boolean @default(false)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Settings ────────────────────────────────────────────
+
+model Settings {
+  id    String @id @default(uuid())
+  key   String // company_settings, gst_settings, invoice_settings, theme_settings, backup_settings
+  value String // JSON string
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, key])
+}
+
+// ─── Backup ──────────────────────────────────────────────
+
+model Backup {
+  id        String   @id @default(uuid())
+  filename  String
+  size      Int      @default(0) // bytes
+  data      String?  // JSON data (for small backups; large ones use file storage)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Order (Sales Order) ──────────────────────────────────
+model Order {
+  id          String      @id @default(uuid())
+  orderNo     String      @unique
+  customerId  String
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  orderDate   DateTime    @default(now())
+  status      String      @default("pending") // pending, completed, cancelled, invoiced
+  totalAmount Float       @default(0)
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id])
+  items       OrderItem[]
+  createdAt   DateTime    @default(now())
+}
+
+model OrderItem {
+  id          String    @id @default(uuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+  quantity    Int
+  rate        Float
+  amount      Float
+}
+
+// ─── Purchase Order ───────────────────────────────────────
+model PurchaseOrder {
+  id          String              @id @default(uuid())
+  orderNo     String              @unique
+  supplierId  String
+  supplier    Supplier            @relation(fields: [supplierId], references: [id])
+  orderDate   DateTime            @default(now())
+  status      String              @default("draft") // draft, pending_approval, approved, cancelled, converted
+  totalAmount Float               @default(0)
+  companyId   String
+  company     Company             @relation(fields: [companyId], references: [id])
+  items       PurchaseOrderItem[]
+  createdAt   DateTime            @default(now())
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(uuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  stockItemId     String
+  stockItem       StockItem     @relation(fields: [stockItemId], references: [id])
+  quantity        Int
+  rate            Float
+  amount          Float
+}
+
+// ─── Delivery Challan ─────────────────────────────────────
+model DeliveryChallan {
+  id          String                @id @default(uuid())
+  challanNo   String                @unique
+  customerId  String
+  customer    Customer              @relation(fields: [customerId], references: [id])
+  challanDate DateTime              @default(now())
+  status      String                @default("pending") // pending, delivered, cancelled
+  totalAmount Float                 @default(0)
+  companyId   String
+  company     Company               @relation(fields: [companyId], references: [id])
+  items       DeliveryChallanItem[]
+  createdAt   DateTime              @default(now())
+}
+
+model DeliveryChallanItem {
+  id          String          @id @default(uuid())
+  challanId   String
+  challan     DeliveryChallan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  stockItemId String
+  stockItem   StockItem       @relation(fields: [stockItemId], references: [id])
+  quantity    Int
+  rate        Float
+  amount      Float
+}
+
+// ─── Quotation Module ─────────────────────────────────────
+model Quotation {
+  id            String          @id @default(uuid())
+  quotationNo   String          @unique
+  customerId    String
+  customer      Customer        @relation(fields: [customerId], references: [id])
+  quotationDate DateTime        @default(now())
+  status        String          @default("draft") // draft, sent, accepted, declined, converted
+  totalAmount   Float           @default(0)
+  companyId     String
+  company       Company         @relation(fields: [companyId], references: [id])
+  items         QuotationItem[]
+  createdAt     DateTime        @default(now())
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+  quantity    Int
+  rate        Float
+  amount      Float
+}
+
+// ─── Credit Note ──────────────────────────────────────────
+model CreditNote {
+  id          String   @id @default(uuid())
+  noteNo      String   @unique
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  date        DateTime @default(now())
+  amount      Float
+  reason      String
+  status      String   @default("pending") // pending, adjusted, refunded
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+// ─── Debit Note ───────────────────────────────────────────
+model DebitNote {
+  id         String   @id @default(uuid())
+  noteNo     String   @unique
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  date       DateTime @default(now())
+  amount     Float
+  reason     String
+  status     String   @default("pending") // pending, adjusted, refunded
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+// ─── Warehouse Management ─────────────────────────────────
+model Warehouse {
+  id        String           @id @default(uuid())
+  name      String
+  address   String
+  companyId String
+  company   Company          @relation(fields: [companyId], references: [id])
+  stocks    WarehouseStock[]
+  createdAt DateTime         @default(now())
+}
+
+model WarehouseStock {
+  id          String    @id @default(uuid())
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  quantity    Int       @default(0)
+
+  @@unique([warehouseId, stockItemId])
+}
+
+model StockTransfer {
+  id                 String    @id @default(uuid())
+  transferNo         String    @unique
+  sourceWarehouseId  String
+  targetWarehouseId  String
+  stockItemId        String
+  stockItem          StockItem @relation(fields: [stockItemId], references: [id])
+  quantity           Int
+  date               DateTime  @default(now())
+  companyId          String
+  company            Company   @relation(fields: [companyId], references: [id])
+  createdAt          DateTime  @default(now())
+}
+
+// ─── Stock Adjustment ─────────────────────────────────────
+model StockAdjustment {
+  id           String    @id @default(uuid())
+  adjustmentNo String    @unique
+  warehouseId  String
+  stockItemId  String
+  stockItem    StockItem @relation(fields: [stockItemId], references: [id])
+  quantity     Int       // positive for addition, negative for deduction
+  reason       String    // Damaged, Expired, Manual
+  date         DateTime  @default(now())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id])
+  createdAt    DateTime  @default(now())
 }
