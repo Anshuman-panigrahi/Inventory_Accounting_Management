@@ -37,6 +37,7 @@ const adjustmentRoutes = require("./routes/adjustmentRoutes");
 const valuationRoutes = require("./routes/valuationRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const docsRoutes = require("./routes/docsRoutes");
+const searchRoutes = require("./routes/searchRoutes");
 
 const rateLimiter = require("./middleware/rateLimit");
 const errorHandler = require("./middleware/errorMiddleware");
@@ -88,6 +89,7 @@ app.use("/api/inventory/adjust", adjustmentRoutes);
 app.use("/api/inventory/valuation", valuationRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/docs", docsRoutes);
+app.use("/api/search", searchRoutes);
 
 app.get("/", (req, res) => {
     res.send("SmartERP Backend Running...");

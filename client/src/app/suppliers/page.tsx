@@ -57,19 +57,22 @@ export default function SuppliersPage() {
     if (!name || !mobile || !address) return showMsg("All fields required", true);
     const companyId = localStorage.getItem("companyId");
     try {
-      const url = editId ? `${API}/${editId}` : API;
+      const url = editId ? `${API}/${editId}` : `${API}/create`;
       const method = editId ? "PUT" : "POST";
       const res = await fetch(url, {
         method,
         headers: getHeaders(),
         body: JSON.stringify({ name, mobile, address, companyId }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const d = await res.json();
+        throw new Error(d.message || "Failed");
+      }
       showMsg(editId ? "Supplier updated" : "Supplier created");
       resetForm();
       fetchSuppliers();
-    } catch {
-      showMsg("Operation failed", true);
+    } catch (err: unknown) {
+      showMsg(err instanceof Error ? err.message : "Operation failed", true);
     }
   };
 
