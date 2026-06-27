@@ -26,6 +26,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  User as UserIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -38,6 +39,7 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [companyName, setCompanyName] = useState("");
+  const [role, setRole] = useState("admin");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -45,31 +47,40 @@ export default function Sidebar() {
     if (stored) {
       setCompanyName(stored.replace(/^["']|["']$/g, "").trim());
     }
-  }, []);
+    const storedRole = localStorage.getItem("userRole");
+    if (storedRole) {
+      setRole(storedRole.replace(/^["']|["']$/g, "").trim().toLowerCase());
+    }
+  }, [pathname]);
 
   const sections: MenuSection[] = [
     {
       label: "Overview",
       items: [
         { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+        { name: "My Profile", path: "/profile", icon: UserIcon },
       ],
     },
     {
       label: "People",
       items: [
         { name: "Customers", path: "/customers", icon: Users },
-        { name: "Suppliers", path: "/suppliers", icon: Truck },
+        ...(role !== "staff" ? [{ name: "Suppliers", path: "/suppliers", icon: Truck }] : []),
       ],
     },
     {
       label: "Inventory",
-      items: [
-        { name: "Stock Groups", path: "/stockgroup", icon: Layers },
-        { name: "Units", path: "/unit", icon: Ruler },
-        { name: "Stock Items", path: "/stockitem", icon: Package },
-        { name: "Warehouses", path: "/warehouses", icon: WarehouseIcon },
-        { name: "Adjustments", path: "/inventory/adjustments", icon: Settings2 },
-      ],
+      items: role === "staff"
+        ? [
+            { name: "Stock Items", path: "/stockitem", icon: Package },
+          ]
+        : [
+            { name: "Stock Groups", path: "/stockgroup", icon: Layers },
+            { name: "Units", path: "/unit", icon: Ruler },
+            { name: "Stock Items", path: "/stockitem", icon: Package },
+            { name: "Warehouses", path: "/warehouses", icon: WarehouseIcon },
+            { name: "Adjustments", path: "/inventory/adjustments", icon: Settings2 },
+          ],
     },
     {
       label: "Sales",
@@ -82,21 +93,30 @@ export default function Sidebar() {
         { name: "Credit Notes", path: "/notes?tab=credit", icon: CreditCard },
       ],
     },
-    {
-      label: "Purchases",
-      items: [
-        { name: "Purchase Orders", path: "/purchase-orders", icon: FileCheck },
-        { name: "Purchases", path: "/purchases", icon: TrendingDown },
-        { name: "Debit Notes", path: "/notes?tab=debit", icon: Receipt },
-      ],
-    },
-    {
-      label: "Reports",
-      items: [
-        { name: "Valuation", path: "/reports/valuation", icon: BarChart3 },
-        { name: "API Docs", path: "/docs", icon: BookOpen },
-      ],
-    },
+    ...(role !== "staff"
+      ? [
+          {
+            label: "Purchases",
+            items: [
+              { name: "Purchase Orders", path: "/purchase-orders", icon: FileCheck },
+              { name: "Purchases", path: "/purchases", icon: TrendingDown },
+              { name: "Debit Notes", path: "/notes?tab=debit", icon: Receipt },
+            ],
+          },
+        ]
+      : []),
+    ...(role === "admin"
+      ? [
+          {
+            label: "Reports",
+            items: [
+              { name: "Reports Center", path: "/reports", icon: BarChart3 },
+              { name: "Valuation Report", path: "/reports/valuation", icon: BarChart3 },
+              { name: "API Docs", path: "/docs", icon: BookOpen },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const toggleSection = (label: string) => {

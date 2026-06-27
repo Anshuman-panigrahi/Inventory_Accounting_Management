@@ -5,12 +5,21 @@ exports.getSummary = async (req, res) => {
   try {
     const { companyId } = req.query;
 
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
+
     const [
       totalSalesData,
       totalPurchasesData,
       totalCustomers,
       totalSuppliers,
       totalProducts,
+      todaySalesData,
+      todayPurchasesData,
+      outstandingData
     ] = await Promise.all([
       prisma.sale.aggregate({
         where: { companyId },
@@ -25,6 +34,30 @@ exports.getSummary = async (req, res) => {
       prisma.customer.count({ where: { companyId } }),
       prisma.supplier.count({ where: { companyId } }),
       prisma.stockItem.count({ where: { companyId } }),
+      prisma.sale.aggregate({
+        where: {
+          companyId,
+          date: {
+            gte: startOfToday,
+            lte: endOfToday,
+          },
+        },
+        _sum: { grandTotal: true },
+      }),
+      prisma.purchase.aggregate({
+        where: {
+          companyId,
+          date: {
+            gte: startOfToday,
+            lte: endOfToday,
+          },
+        },
+        _sum: { grandTotal: true },
+      }),
+      prisma.customer.aggregate({
+        where: { companyId },
+        _sum: { outstandingBalance: true },
+      }),
     ]);
 
     // Manually count low stock items
@@ -37,14 +70,18 @@ exports.getSummary = async (req, res) => {
     ).length;
 
     res.status(200).json({
-      totalSales: totalSalesData._sum.grandTotal || 0,
-      totalSalesCount: totalSalesData._count,
-      totalPurchases: totalPurchasesData._sum.grandTotal || 0,
-      totalPurchasesCount: totalPurchasesData._count,
+      todaySales: todaySalesData._sum.grandTotal || 0,
+      todayPurchases: todayPurchasesData._sum.grandTotal || 0,
       totalCustomers,
       totalSuppliers,
       totalProducts,
       lowStockItems: lowStockCount,
+      outstandingAmount: outstandingData._sum.outstandingBalance || 0,
+      revenue: totalSalesData._sum.grandTotal || 0,
+      totalSales: totalSalesData._sum.grandTotal || 0,
+      totalSalesCount: totalSalesData._count,
+      totalPurchases: totalPurchasesData._sum.grandTotal || 0,
+      totalPurchasesCount: totalPurchasesData._count,
     });
   } catch (error) {
     console.log(error);

@@ -31,9 +31,11 @@ exports.getProfile = async (req, res) => {
   }
 };
 
+const jwt = require("jsonwebtoken");
+
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, role } = req.body;
 
     // Check if email is already taken by another user
     if (email) {
@@ -56,6 +58,7 @@ exports.updateProfile = async (req, res) => {
       data: {
         ...(name && { name }),
         ...(email && { email }),
+        ...(role && { role }),
       },
       select: {
         id: true,
@@ -67,9 +70,21 @@ exports.updateProfile = async (req, res) => {
       },
     });
 
+    const token = jwt.sign(
+      {
+        id: updatedUser.id,
+        role: updatedUser.role
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d"
+      }
+    );
+
     res.status(200).json({
       message: "Profile updated successfully",
       user: updatedUser,
+      token,
     });
   } catch (error) {
     console.log(error);

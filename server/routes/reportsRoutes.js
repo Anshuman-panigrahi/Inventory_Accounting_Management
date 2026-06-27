@@ -10,12 +10,13 @@ const {
   getLedgerReport
 } = require("../controllers/reportsController");
 const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
-router.get("/sales", authMiddleware, getSalesReport);
-router.get("/purchase", authMiddleware, getPurchaseReport);
-router.get("/inventory", authMiddleware, getInventoryReport);
-router.get("/customer", authMiddleware, getCustomerReport);
-router.get("/supplier", authMiddleware, getSupplierReport);
-router.get("/ledger", authMiddleware, getLedgerReport);
+router.get("/sales", authMiddleware, roleMiddleware("admin"), getSalesReport);
+router.get("/purchase", authMiddleware, roleMiddleware("admin"), getPurchaseReport);
+router.get("/inventory", authMiddleware, roleMiddleware("admin"), getInventoryReport);
+router.get("/customer", authMiddleware, roleMiddleware("admin"), getCustomerReport);
+router.get("/supplier", authMiddleware, roleMiddleware("admin"), getSupplierReport);
+router.get("/ledger", authMiddleware, roleMiddleware("admin"), getLedgerReport);
 
 module.exports = router;
