@@ -34,7 +34,7 @@ export default function InvoicePage() {
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const API = "http://localhost:5000/api/invoice";
+  const API = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/invoice`;
   const getHeaders = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
 
   const fetchInvoices = async () => {
@@ -52,8 +52,8 @@ export default function InvoicePage() {
     const h = getHeaders();
     try {
       const [cRes, sRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/customer?companyId=${companyId}`, { headers: h }),
-        fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, { headers: h }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer?companyId=${companyId}`, { headers: h }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, { headers: h }),
       ]);
       const cData = await cRes.json();
       const sData = await sRes.json();

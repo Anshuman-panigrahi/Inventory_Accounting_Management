@@ -24,7 +24,7 @@ export default function SuppliersPage() {
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const API = "http://localhost:5000/api/supplier";
+  const API = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/supplier`;
 
   const getHeaders = () => ({
     "Content-Type": "application/json",

@@ -61,7 +61,7 @@ export default function StockItemPage() {
   const fetchStockGroups = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockgroup?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockgroup?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -76,7 +76,7 @@ export default function StockItemPage() {
   const fetchUnits = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/unit/all?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/unit/all?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -91,7 +91,7 @@ export default function StockItemPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -122,7 +122,7 @@ export default function StockItemPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/stockitem/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -165,7 +165,7 @@ export default function StockItemPage() {
     if (!confirm("Are you sure you want to delete this stock item?")) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/stockitem/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });

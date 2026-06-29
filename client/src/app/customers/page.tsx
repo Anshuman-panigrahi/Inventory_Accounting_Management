@@ -38,7 +38,7 @@ export default function CustomersPage() {
   const fetchCustomers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/customer?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -69,7 +69,7 @@ export default function CustomersPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/customer/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -105,7 +105,7 @@ export default function CustomersPage() {
     if (!confirm("Are you sure you want to delete this customer?")) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/customer/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });

@@ -128,9 +128,9 @@ export default function DashboardPage() {
       const headers = getHeaders(token);
 
       const [summaryRes, chartRes, productsRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/dashboard/summary?companyId=${cleanCompanyId}`, { headers }),
-        fetch(`http://localhost:5000/api/dashboard/sales-chart?companyId=${cleanCompanyId}`, { headers }),
-        fetch(`http://localhost:5000/api/dashboard/top-products?companyId=${cleanCompanyId}`, { headers }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/dashboard/summary?companyId=${cleanCompanyId}`, { headers }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/dashboard/sales-chart?companyId=${cleanCompanyId}`, { headers }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/dashboard/top-products?companyId=${cleanCompanyId}`, { headers }),
       ]);
 
       if (summaryRes.ok) {

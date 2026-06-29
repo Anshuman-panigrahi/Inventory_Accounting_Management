@@ -33,7 +33,7 @@ export default function PurchasesPage() {
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const API = "http://localhost:5000/api/purchase";
+  const API = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/purchase`;
   const getHeaders = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
 
   const fetchPurchases = async () => {
@@ -51,8 +51,8 @@ export default function PurchasesPage() {
     const h = getHeaders();
     try {
       const [sRes, siRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/supplier?companyId=${companyId}`, { headers: h }),
-        fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, { headers: h }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/supplier?companyId=${companyId}`, { headers: h }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, { headers: h }),
       ]);
       const sData = await sRes.json();
       const siData = await siRes.json();

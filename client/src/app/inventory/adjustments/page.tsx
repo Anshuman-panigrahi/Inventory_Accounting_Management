@@ -62,7 +62,7 @@ export default function StockAdjustmentsPage() {
   const fetchAdjustments = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/inventory/adjust?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/inventory/adjust?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -77,7 +77,7 @@ export default function StockAdjustmentsPage() {
   const fetchWarehouses = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/warehouse?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -92,7 +92,7 @@ export default function StockAdjustmentsPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -117,7 +117,7 @@ export default function StockAdjustmentsPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/inventory/adjust/adjust", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/inventory/adjust/adjust`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({

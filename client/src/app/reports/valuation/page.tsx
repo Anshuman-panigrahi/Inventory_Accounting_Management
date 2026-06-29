@@ -36,7 +36,7 @@ export default function ValuationReportPage() {
     try {
       setLoading(true);
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/inventory/valuation/report?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/inventory/valuation/report?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {

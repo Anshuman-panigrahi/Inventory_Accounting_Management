@@ -77,7 +77,7 @@ export default function DeliveryChallansPage() {
   const fetchChallans = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/challan?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/challan?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -92,7 +92,7 @@ export default function DeliveryChallansPage() {
   const fetchCustomers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/customer?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -107,7 +107,7 @@ export default function DeliveryChallansPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -168,7 +168,7 @@ export default function DeliveryChallansPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/challan/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/challan/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -202,7 +202,7 @@ export default function DeliveryChallansPage() {
 
   const updateStatus = async (id: string, status: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/challan/${id}/status`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/challan/${id}/status`, {
         method: "PUT",
         headers: getHeaders(),
         body: JSON.stringify({ status }),
@@ -220,7 +220,7 @@ export default function DeliveryChallansPage() {
 
   const openPrint = async (id: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/challan/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/challan/${id}`, {
         headers: getHeaders(),
       });
       if (res.ok) {

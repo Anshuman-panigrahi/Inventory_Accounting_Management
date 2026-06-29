@@ -70,7 +70,7 @@ export default function PurchaseOrdersPage() {
   const fetchPurchaseOrders = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/purchase-order?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/purchase-order?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -85,7 +85,7 @@ export default function PurchaseOrdersPage() {
   const fetchSuppliers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/supplier?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/supplier?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -100,7 +100,7 @@ export default function PurchaseOrdersPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -161,7 +161,7 @@ export default function PurchaseOrdersPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/purchase-order/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/purchase-order/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -195,7 +195,7 @@ export default function PurchaseOrdersPage() {
 
   const approvePO = async (id: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/purchase-order/${id}/approve`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/purchase-order/${id}/approve`, {
         method: "POST",
         headers: getHeaders(),
       });
@@ -215,7 +215,7 @@ export default function PurchaseOrdersPage() {
     if (!billNo) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/purchase-order/${convertPOId}/convert-to-purchase`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/purchase-order/${convertPOId}/convert-to-purchase`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({ billNo }),

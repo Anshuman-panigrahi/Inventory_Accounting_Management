@@ -31,7 +31,7 @@ export default function StockGroupPage() {
   const fetchStockGroups = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockgroup?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockgroup?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -62,7 +62,7 @@ export default function StockGroupPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/stockgroup/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockgroup/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -92,7 +92,7 @@ export default function StockGroupPage() {
     if (!confirm("Are you sure you want to delete this stock group?")) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/stockgroup/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockgroup/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });

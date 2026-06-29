@@ -36,7 +36,7 @@ export default function ProfilePage() {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const res = await fetch("http://localhost:5000/api/user/profile", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/user/profile`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -64,7 +64,7 @@ export default function ProfilePage() {
     e.preventDefault();
     setUpdating(true);
     try {
-      const res = await fetch("http://localhost:5000/api/user/profile", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/user/profile`, {
         method: "PUT",
         headers: getHeaders(),
         body: JSON.stringify({ name, email, role }),
@@ -95,7 +95,7 @@ export default function ProfilePage() {
     }
     setChangingPass(true);
     try {
-      const res = await fetch("http://localhost:5000/api/user/change-password", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/user/change-password`, {
         method: "PUT",
         headers: getHeaders(),
         body: JSON.stringify({ currentPassword, newPassword }),
@@ -118,7 +118,7 @@ export default function ProfilePage() {
 
   const handleUpdateTheme = async (newTheme: string) => {
     try {
-      const res = await fetch("http://localhost:5000/api/user/theme", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/user/theme`, {
         method: "PUT",
         headers: getHeaders(),
         body: JSON.stringify({ theme: newTheme }),

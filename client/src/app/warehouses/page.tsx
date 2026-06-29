@@ -74,7 +74,7 @@ export default function WarehousesPage() {
   const fetchWarehouses = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/warehouse?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -89,7 +89,7 @@ export default function WarehousesPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -104,7 +104,7 @@ export default function WarehousesPage() {
   const fetchStockReport = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/warehouse/stock-report?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse/stock-report?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -129,7 +129,7 @@ export default function WarehousesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/warehouse/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({ name, address, companyId }),
@@ -164,7 +164,7 @@ export default function WarehousesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/warehouse/transfer", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse/transfer`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -199,7 +199,7 @@ export default function WarehousesPage() {
   const handleDeleteWarehouse = async (id: string) => {
     if (!confirm("Are you sure? This will delete the warehouse.")) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/warehouse/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/warehouse/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });

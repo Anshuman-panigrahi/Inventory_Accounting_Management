@@ -98,7 +98,7 @@ export default function Header() {
   const profilePanelRef = useRef<HTMLDivElement>(null);
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const API = "http://localhost:5000/api";
+  const API = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api`;
   const getHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("token")}`,

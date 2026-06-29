@@ -73,7 +73,7 @@ export default function QuotationsPage() {
   const fetchQuotations = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/quotation?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/quotation?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -88,7 +88,7 @@ export default function QuotationsPage() {
   const fetchCustomers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/customer?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -103,7 +103,7 @@ export default function QuotationsPage() {
   const fetchStockItems = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/stockitem?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/stockitem?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -164,7 +164,7 @@ export default function QuotationsPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/quotation/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/quotation/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -201,7 +201,7 @@ export default function QuotationsPage() {
     if (!orderNo) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/quotation/${convertQuoteId}/convert-to-order`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/quotation/${convertQuoteId}/convert-to-order`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({ orderNo }),

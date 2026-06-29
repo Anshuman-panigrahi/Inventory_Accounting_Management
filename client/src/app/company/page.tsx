@@ -45,7 +45,7 @@ export default function CompanyPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("http://localhost:5000/api/company", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/company`, {
         headers: getHeaders(),
       });
       const data = await res.json();
@@ -75,7 +75,7 @@ export default function CompanyPage() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5000/api/company/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/company/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({

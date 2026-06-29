@@ -30,7 +30,7 @@ export default function UnitPage() {
   const fetchUnits = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/unit/all?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/unit/all?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -61,7 +61,7 @@ export default function UnitPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/unit/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/unit/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({

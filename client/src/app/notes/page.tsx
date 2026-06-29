@@ -85,7 +85,7 @@ export default function NotesPage() {
   const fetchCreditNotes = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/notes/credit?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/notes/credit?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -100,7 +100,7 @@ export default function NotesPage() {
   const fetchDebitNotes = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/notes/debit?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/notes/debit?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -115,7 +115,7 @@ export default function NotesPage() {
   const fetchCustomers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/customer?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/customer?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -130,7 +130,7 @@ export default function NotesPage() {
   const fetchSuppliers = async () => {
     try {
       const companyId = localStorage.getItem("companyId") || "";
-      const res = await fetch(`http://localhost:5000/api/supplier?companyId=${companyId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/supplier?companyId=${companyId}`, {
         headers: getHeaders(),
       });
       if (res.ok) {
@@ -155,7 +155,7 @@ export default function NotesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/notes/credit/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/notes/credit/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
@@ -201,7 +201,7 @@ export default function NotesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/notes/debit/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/notes/debit/create`, {
         method: "POST",
         headers: getHeaders(),
         body: JSON.stringify({
