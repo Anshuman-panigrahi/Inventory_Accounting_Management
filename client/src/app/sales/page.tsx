@@ -70,10 +70,10 @@ export default function SalesPage() {
 
   const updateItem = (idx: number, field: keyof SaleItem, value: string | number) => {
     const updated = [...items];
-    (updated[idx] as Record<string, unknown>)[field] = value;
+    updated[idx] = { ...updated[idx], [field]: value };
     if (field === "stockItemId") {
       const item = stockItems.find((s) => s.id === value);
-      if (item) updated[idx].rate = item.sellingPrice;
+      if (item) updated[idx] = { ...updated[idx], rate: item.sellingPrice };
     }
     setItems(updated);
   };
